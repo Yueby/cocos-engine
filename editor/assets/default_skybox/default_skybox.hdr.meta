@@ -127,6 +127,7 @@
     "type": "texture cube",
     "isRGBE": true,
     "hasAlpha": true,
-    "fixAlphaTransparencyArtifacts": false
+    "fixAlphaTransparencyArtifacts": false,
+    "flipVertical": false
   }
 }

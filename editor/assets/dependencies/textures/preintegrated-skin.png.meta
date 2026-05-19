@@ -37,6 +37,7 @@
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": false,
     "type": "texture",
-    "redirect": "b078dcad-656d-4ba3-b76e-70c88e63e045@6c48a"
+    "redirect": "b078dcad-656d-4ba3-b76e-70c88e63e045@6c48a",
+    "flipVertical": false
   }
 }

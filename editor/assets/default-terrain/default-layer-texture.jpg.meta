@@ -38,6 +38,7 @@
     "type": "texture",
     "redirect": "52ef29ed-bd92-4e94-ab2f-0ebc91bf3a60@6c48a",
     "hasAlpha": false,
-    "fixAlphaTransparencyArtifacts": false
+    "fixAlphaTransparencyArtifacts": false,
+    "flipVertical": false
   }
 }

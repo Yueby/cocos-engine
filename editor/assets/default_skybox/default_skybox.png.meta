@@ -126,6 +126,7 @@
   "userData": {
     "hasAlpha": false,
     "type": "texture cube",
-    "fixAlphaTransparencyArtifacts": false
+    "fixAlphaTransparencyArtifacts": false,
+    "flipVertical": false
   }
 }

@@ -587,6 +587,51 @@ export class ProgramLib {
 
         return this._cache[key] = device.createShader(shaderInfo);
     }
+
+    public preCompileGFXShader (device: Device, name: string, defines: MacroRecord, pipeline: PipelineRuntime, key?: string): Shader {
+        if (!key) key = this.getKey(name, defines);
+        const res = this._cache[key];
+        if (res) {
+            (res as any).gpuShader;
+            return res;
+        }
+
+        const tmpl = this._templates[name];
+        const tmplInfo = this._templateInfos[tmpl.hash];
+        if (!tmplInfo.pipelineLayout) {
+            this.getDescriptorSetLayout(device, name);
+            insertBuiltinBindings(tmpl, tmplInfo, globalDescriptorSetLayout, 'globals');
+            tmplInfo.setLayouts[SetIndex.GLOBAL] = pipeline.descriptorSetLayout;
+            tmplInfo.pipelineLayout = device.createPipelineLayout(new PipelineLayoutInfo(tmplInfo.setLayouts));
+        }
+
+        const macroArray = prepareDefines(defines, tmpl.defines);
+        const prefix = pipeline.constantMacros + tmpl.constantMacros
+            + macroArray.reduce((acc, cur): string => `${acc}#define ${cur.name} ${cur.value}\n`, '');
+
+        let src = tmpl.glsl3;
+        const deviceShaderVersion = getDeviceShaderVersion(device);
+        if (deviceShaderVersion) {
+            src = tmpl[deviceShaderVersion];
+        } else {
+            errorID(16346);
+        }
+        tmplInfo.shaderInfo.stages[0].source = prefix + src.vert;
+        tmplInfo.shaderInfo.stages[1].source = prefix + src.frag;
+        tmplInfo.shaderInfo.attributes = getActiveAttributes(tmpl, tmplInfo.gfxAttributes, defines);
+        tmplInfo.shaderInfo.name = getShaderInstanceName(name, macroArray);
+
+        let shaderInfo = tmplInfo.shaderInfo;
+        if (env.WEBGPU) {
+            shaderInfo = new ShaderInfo();
+            shaderInfo.copy(tmplInfo.shaderInfo);
+            processShaderInfo(tmpl, macroArray, shaderInfo);
+        }
+
+        const shader = this._cache[key] = device.createShader(shaderInfo);
+        (shader as any).gpuShader;
+        return shader;
+    }
 }
 
 export function getDeviceShaderVersion (device: Device): string {
